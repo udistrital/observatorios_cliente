@@ -40,6 +40,8 @@
       :index="index"
       :abierto="aspectoEstaAbierto(aspecto.id)"
       :puede-gestionar="puedeGestionar"
+      :proceso-id="procesoId"
+      :factor-id="factorId"
       @toggle="toggleAspecto"
       @ver="verAspecto"
       @editar="editarAspecto"

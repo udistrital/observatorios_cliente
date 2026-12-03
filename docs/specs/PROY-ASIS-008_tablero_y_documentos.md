@@ -3,7 +3,7 @@
 ## Identidad
 
 Sistema `observatorios_cliente`; AS-IS; referencia `102cee4` +
-`PROY-TOBE-008/009`, 2026-11-11.
+`PROY-TOBE-006/008/009`, 2026-12-02.
 Evidencia: `components/tablero/Tablero.vue`, `DocumentoVisor.vue`, servicios de
 campos/Gestor y `documentViewer.js`. Verificación estática/unitaria y de build; sin
 prueba end-to-end.
@@ -25,6 +25,7 @@ del Gestor y garantías transaccionales.
 | REQ-TAB-004 | Reemplazar/eliminar. | BR-004: coordina dos servicios con compensación parcial. |
 | REQ-TAB-005 | Visualizar PDF/Word/Excel. | BR-005: tablero obtiene una referencia cifrada del CRUD; visor consulta contenido al CRUD y representa localmente en solo lectura. |
 | REQ-TAB-006 | Capturar y abrir enlaces web. | BR-006: Tablas ofrecen `link`, validan HTTP(S) absoluto y muestran vínculos seguros en pestaña nueva. |
+| REQ-TAB-007 | Reutilizar contenido en tarjetas de aspecto. | BR-007: tabla/paginador y apertura documental se comparten con la vista no administrativa. |
 
 ## Criterios
 
@@ -38,13 +39,16 @@ del Gestor y garantías transaccionales.
 - **AC-004**: Dado error de visor, entonces se presenta mensaje y reintento.
 - **AC-005**: Dado un campo `link`, cuando su valor es HTTP(S) válido, entonces
   se muestra con `noopener noreferrer`; un valor inválido permanece como texto.
+- **AC-006**: Cada tarjeta usa tamaño inicial 10 y muestra rango/total y cuatro
+  controles de navegación aun con cero o un registro.
 
 ## NFR, pruebas y riesgos
 
 [VERIFICADO] no hay límite cliente para archivos; el archivo completo se convierte
-a base64. Diez pruebas cubren utilidades de documentos y enlaces, no componentes
-ni integración. Riesgos: binarios huérfanos, PATCH automático sin rol, XSS en
-mensajes y estructura con solo `hash` sin columna visible.
+a base64. Veinte pruebas cubren utilidades, consulta por estructura y componentes
+de rol/paginación; no existe prueba end-to-end. Riesgos: binarios huérfanos,
+autorización servidor insuficiente, XSS en mensajes y estructura con solo `hash`
+sin metadatos visibles.
 
 El visor activo no consulta directamente Gestor ni MID. El CRUD solo comprueba la
 sintaxis Bearer: la referencia puede transferirse entre sesiones autenticadas

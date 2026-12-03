@@ -45,8 +45,8 @@ export const estructurasEvidenciasService = {
     return EstructuraEvidenciaModel.fromApiList(response.data);
   },
 
-  async obtener(id) {
-    const response = await api.get(`/estructuras-evidencias/${id}/`);
+  async obtener(id, config = {}) {
+    const response = await api.get(`/estructuras-evidencias/${id}/`, config);
 
     return EstructuraEvidenciaModel.fromApi(response.data);
   },
