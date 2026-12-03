@@ -9,10 +9,12 @@ Este repositorio (`observatorios_cliente`) participa en un ecosistema de **tres 
 ## Límites de responsabilidad
 - **Cliente (este repo)**: UI, navegación, validaciones, consumo de APIs.
 - **observatorios_crud**: CRUD y persistencia de dominio.
-- **Gestor Documental**: binarios consumidos directamente por el cliente.
+- **Gestor Documental**: binarios; el cliente lo consume directamente para
+  carga/consulta/reemplazo/eliminación.
 - **observatorios_mid**: componentes legados, no flujo principal.
 
 ## Integraciones críticas
 1. Cliente -> CRUD (`api/v1/*`).
-2. Cliente -> Gestor Documental y Cliente -> CRUD (`campos/datos/*`).
-3. Cliente -> MID solo desde componentes legados con base no configurada.
+2. Cliente -> Gestor Documental para binarios, incluido `GET document/{hash}`.
+3. Cliente -> CRUD para metadatos y registros (`campos/datos/*`).
+4. Cliente -> MID solo desde componentes legados con base no configurada.

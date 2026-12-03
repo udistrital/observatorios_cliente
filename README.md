@@ -4,7 +4,7 @@
 
 `observatorios_cliente` es la aplicacion web del sistema Observatorios. Permite navegar procesos, factores, caracteristicas y aspectos; administrar estructuras de evidencia; capturar datos tabulares; y registrar evidencias documentales.
 
-La aplicacion consume `observatorios_crud` para datos del dominio. En el flujo documental activo, los metadatos y el hash se registran en el CRUD, mientras el archivo binario se envia al Gestor Documental configurado para el ambiente.
+La aplicacion consume `observatorios_crud` para datos del dominio. En el flujo documental activo, los metadatos y el identificador original se registran en el CRUD, mientras el archivo binario se envia al Gestor Documental configurado para el ambiente. La visualizacion abre `/documentos/:hash` y consulta directamente `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer.
 
 La guia operativa para agentes de codigo esta en `AGENTS.md`. Las especificaciones funcionales se encuentran en `docs/specs/`.
 
@@ -94,13 +94,13 @@ src/
 `-- main.js          inicializacion de la aplicacion
 ```
 
-Las funcionalidades de estructura se reparten entre `components/aspectos/`, `components/estructuras/` y `components/tablero/`. `components/archivos/` contiene una implementacion legada que permanece enrutable, pero el flujo documental actual se gestiona desde el tablero.
+Las funcionalidades de estructura se reparten entre `components/aspectos/`, `components/estructuras/` y `components/tablero/`. Los administradores conservan la tabla de gestión de estructuras; al desplegar un aspecto, los demás usuarios consultan el contenido activo en tarjetas con paginación independiente. `components/archivos/` contiene una implementacion legada que permanece enrutable, pero el flujo documental actual se gestiona desde el tablero.
 
 ## Integracion con APIs
 
-`src/service/conexion_api.js` crea el cliente general para `MAIN_BACKEND`. Los servicios de dominio usan Axios y agregan un Bearer token obtenido de `localStorage`.
+`src/service/conexion_api.js` crea el cliente general para `MAIN_BACKEND`. Los servicios de dominio usan Axios y agregan un Bearer token obtenido de `localStorage`; `campos.service.js` también admite `sessionStorage` para el flujo del visor.
 
-`src/service/gestorDocumentalService.js` crea un cliente separado para `GESTOR_DOCUMENTAL`, también con Bearer token y un timeout de 100 segundos.
+`src/service/gestorDocumentalService.js` crea un cliente separado para carga, consulta, reemplazo y eliminación en `GESTOR_DOCUMENTAL`, con Bearer token obtenido de `localStorage` o `sessionStorage` y timeout de 100 segundos. `campos.service.js` usa `MAIN_BACKEND` para campos y registros; ya no emite ni resuelve referencias documentales.
 
 La URL base de cada servicio se selecciona en `src/environments/`. El frontend no usa un proxy de Vite.
 
@@ -115,7 +115,11 @@ Flujo vigente:
 3. El usuario selecciona un PDF, Word o Excel y completa los metadatos.
 4. El cliente convierte el archivo a base64 y llama `document/uploadAnyFormat` del Gestor Documental.
 5. El hash retornado se registra junto con los metadatos en `observatorios_crud` mediante `/campos/datos/{estructura_id}/`.
-6. Para consultar el archivo, el cliente abre `/documentos/{hash}` en una pestana nueva, solicita `document/{hash}` con bearer token y procesa localmente PDF, Word o Excel en modo de solo lectura, sin convertir el original ni enviarlo a servicios externos.
+6. Para consultar el archivo, el tablero administrativo o una tarjeta reutilizan `abrirVisorDocumento`, abren `/documentos/{hash}` y dejan visible el identificador original.
+7. El visor consulta `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer, sin body ni query params.
+8. El visor procesa localmente PDF, Word o Excel en modo de solo lectura; no usa MID, conversiones nuevas ni visores externos.
+
+El identificador visible no es una credencial ni autorización. La revisión estática de `gestor_documental_mid` no encontró validación del Bearer ni una ACL usuario/documento; por ello no está demostrado que cambiar el ID impida recuperar un documento ajeno. **El despliegue a producción queda bloqueado hasta contar con autorización efectiva por documento y una prueba end-to-end de denegación.**
 
 La interfaz acepta PDF (`.pdf`), Word (`.doc`, `.docx`) y Excel (`.xls`, `.xlsx`). No hay limite de tamano implementado en el cliente. La metadata se puede editar sin reemplazar el archivo; el reemplazo y la eliminacion coordinan llamadas al Gestor Documental y al CRUD.
 
@@ -144,7 +148,7 @@ No existe un script de lint.
 npm run test -- --run
 ```
 
-Vite configura Vitest con entorno `jsdom`, declarado como dependencia directa. `src/utils/documentViewer.spec.js` contiene cinco pruebas de utilidades del visor; no se identificaron pruebas del router, servicios, stores o componentes.
+Vite configura Vitest con entorno `jsdom`, declarado como dependencia directa. La suite contiene veinte pruebas para visor, enlaces, consulta/paginación por estructura y ramas de componentes por rol; no se identificaron pruebas del router o stores.
 
 ## Build
 
@@ -174,7 +178,7 @@ Confirme que `observatorios_crud` responda en `http://localhost:8000` y que el s
 
 ### Una sesion permite navegar pero las APIs responden sin autorizacion
 
-La guarda de rutas y el cliente del Gestor Documental aceptan tokens de `localStorage` y `sessionStorage`; los demas clientes Axios leen `localStorage`. Verifique donde fue almacenado `access_token`.
+La guarda de rutas, el cliente del Gestor Documental y `campos.service.js` aceptan tokens de `localStorage` y `sessionStorage`; los demas clientes Axios leen `localStorage`. Verifique donde fue almacenado `access_token`.
 
 ### Las pruebas solicitan `jsdom`
 

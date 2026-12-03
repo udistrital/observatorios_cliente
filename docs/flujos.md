@@ -63,3 +63,17 @@ Registrar o actualizar documento asociado a datos de estructura.
 - El contrato del Gestor no está disponible localmente.
 - Puede quedar un binario huérfano si falla la escritura posterior.
 - `components/archivos/` conserva un flujo MID legado con base vacía.
+
+## Flujo activo: visualización documental
+
+1. El tablero o la tarjeta obtiene el hash original del registro.
+2. La función compartida abre `/documentos/{hash}` en una pestaña nueva, sin
+   solicitar una referencia al CRUD.
+3. El visor ejecuta `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer, sin body ni
+   query params y con timeout de 100 segundos.
+4. Procesa localmente el JSON para PDF, Word o Excel sin cambiar el renderizado.
+
+El visor no consulta CRUD ni MID para obtener el contenido. El identificador no es
+autorización: el Gestor inspeccionado no usa el Bearer ni implementa una ACL
+usuario/documento comprobable. Producción está bloqueada hasta resolver y probar
+esa autorización.

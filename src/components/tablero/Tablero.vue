@@ -80,29 +80,19 @@
         no tiene campos configurados para mostrar registros.
       </v-alert>
 
-      <v-data-table-server v-else v-model:items-per-page="paginacion.itemsPerPage" :headers="headers" :items="datos"
-        :items-length="paginacion.totalItems" :loading="cargando" density="compact"
-        items-per-page-text="Elementos por página:" item-value="id" :items-per-page-options="[
-          { title: '10', value: 10 },
-          { title: '25', value: 25 },
-          { title: '50', value: 50 },
-          { title: '100', value: 100 }
-        ]" class="tabla-registros" no-data-text="No se encontraron datos" @update:page="actualizarPagina"
-        @update:items-per-page="actualizarItemsPorPagina" @update:sort-by="actualizarOrden">
-        <template #loading>
-          <v-skeleton-loader type="table" />
-        </template>
-
-        <template v-for="campo in camposEnlace" :key="campo.campo_id || campo.nombre_campo"
-          #[`item.${campo.nombre_campo}`]="{ item }">
-          <a v-if="obtenerEnlaceTabla(item, campo)" :href="obtenerEnlaceTabla(item, campo)" target="_blank"
-            rel="noopener noreferrer" class="enlace-tabla" @click.stop>
-            {{ obtenerEnlaceTabla(item, campo) }}
-          </a>
-          <span v-else>{{ formatearValorEnlace(obtenerValorCampoTabla(item, campo)) }}</span>
-        </template>
-
-        <template #item.acciones="{ item }">
+      <EstructuraDatosTable
+        v-else
+        :page="paginacion.page"
+        :items-per-page="paginacion.itemsPerPage"
+        :headers="headers"
+        :items="datos"
+        :items-length="paginacion.totalItems"
+        :loading="cargando"
+        :campos-enlace="camposEnlace"
+        :aria-label="`Registros de ${nombreEstructura}`"
+        @update:options="actualizarOpcionesTabla"
+      >
+        <template #acciones="{ item }">
           <div class="acciones-tabla">
             <v-btn variant="tonal" icon size="x-small" color="primary"
               :title="esDocumental ? 'Ver documento' : 'Ver registro'"
@@ -126,7 +116,7 @@
             </v-btn>
           </div>
         </template>
-      </v-data-table-server>
+      </EstructuraDatosTable>
 
       <div class="table-card__footer">
         <v-btn v-if="estructuraSeleccionada && headers.length > 0" v-show="esAdministrador" color="primary"
@@ -174,6 +164,8 @@ import AgregarRegistro from "./AgregarRegistro.vue";
 import RegistroGestion from "./RegistroGestion.vue";
 import FiltrarDatos from "./FiltrarDatos.vue";
 import CargarArchivo from "./CargarArchivo.vue";
+import EstructuraDatosTable from "./EstructuraDatosTable.vue";
+import { normalizarOrdenamientoTabla } from "./estructuraConsulta";
 
 import { estructurasEvidenciasService } from "@/service/estructuras-evidencias.service";
 import { aspectosService } from "@/service/aspectos.service";
@@ -183,6 +175,10 @@ import { camposService } from "@/service/campos.service";
 import { environment } from "@/environments/environment";
 
 import gestorDocumentalApi from "@/service/gestorDocumentalService";
+import {
+  abrirVisorDocumento,
+  obtenerMensajeConsultaDocumento,
+} from "@/utils/documentos";
 
 const route = useRoute();
 const router = useRouter();
@@ -316,24 +312,6 @@ const formatearValorEnlace = (valor) => {
   return String(valor ?? "").trim() || "—";
 };
 
-const obtenerValorCampoTabla = (item, campo) => {
-  const nombre = campo.nombre_campo;
-  const registro = item?.raw || item;
-
-  if (
-    registro &&
-    Object.prototype.hasOwnProperty.call(registro, nombre)
-  ) {
-    return registro[nombre];
-  }
-
-  return item?.columns?.[nombre];
-};
-
-const obtenerEnlaceTabla = (item, campo) => {
-  return normalizarEnlaceHttp(obtenerValorCampoTabla(item, campo));
-};
-
 const etiquetaEstructura = computed(() => {
   return esDocumental.value ? "Estructura documental" : "Estructura tabla";
 });
@@ -457,18 +435,24 @@ const normalizarCampos = (campos = []) => {
 };
 
 const verArchivoDocumental = async (item) => {
-  const hash =
-    item?.raw?.hash ||
-    item?.raw?.Hash ||
-    item?.raw?.enlace ||
-    item?.raw?.Enlace;
+  try {
+    abrirVisorDocumento({
+      registro: item?.raw || item,
+      resolverVisor: (hash) => {
+        return router.resolve({
+          name: "documentoVisor",
+          params: { hash },
+        }).href;
+      },
+    });
+  } catch (error) {
+    const mensaje = obtenerMensajeConsultaDocumento(error);
 
-  if (!hash) {
     await Swal.fire({
-      title: "Sin archivo",
-      text: "Este registro no tiene hash de documento asociado.",
-      icon: "info",
-      width: "340px",
+      title: mensaje.titulo,
+      text: mensaje.mensaje,
+      icon: mensaje.icono,
+      width: "420px",
       customClass: {
         popup: "popup-personalizado",
         title: "titulo-alerta-personalizado",
@@ -476,35 +460,7 @@ const verArchivoDocumental = async (item) => {
       },
       buttonsStyling: false,
     });
-
-    return;
   }
-
-  const { href } = router.resolve({
-    name: "documentoVisor",
-    params: { hash },
-  });
-
-  const pestanaVisor = window.open(href, "_blank");
-
-  if (!pestanaVisor) {
-    await Swal.fire({
-      title: "Ventana bloqueada",
-      text: "Permita las ventanas emergentes para visualizar el documento.",
-      icon: "info",
-      width: "380px",
-      customClass: {
-        popup: "popup-personalizado",
-        title: "titulo-alerta-personalizado",
-        confirmButton: "confirmacion-alerta-personalizado",
-      },
-      buttonsStyling: false,
-    });
-
-    return;
-  }
-
-  pestanaVisor.opener = null;
 };
 
 const esCampoHash = (campo) => {
@@ -606,6 +562,7 @@ const traerDatos = async (estructura = null) => {
         page_size: paginacion.itemsPerPage,
         ordering: ordering.value,
         ...filtros.value,
+        ...(!esAdministrador.value ? { activo: true } : {}),
       }
     );
 
@@ -640,22 +597,26 @@ const traerDatos = async (estructura = null) => {
   }
 };
 
-const actualizarPagina = (nuevaPagina) => {
-  paginacion.page = nuevaPagina;
-  traerDatos();
-};
+const actualizarOpcionesTabla = (opciones = {}) => {
+  const nuevaPagina = Number(opciones.page) || 1;
+  const nuevoTamano = Number(opciones.itemsPerPage) || 10;
+  const nuevoOrdenamiento = normalizarOrdenamientoTabla(opciones.sortBy);
+  const ordenamientoActual = ordering.value;
 
-const actualizarItemsPorPagina = (nuevoTamaño) => {
-  paginacion.itemsPerPage = nuevoTamaño;
-  paginacion.page = 1;
-  traerDatos();
-};
-
-const actualizarOrden = (payload) => {
-  if (payload.length > 0) {
-    sortBy.value = payload[0].key;
-    sortDesc.value = payload[0].order;
+  if (
+    nuevaPagina === paginacion.page &&
+    nuevoTamano === paginacion.itemsPerPage &&
+    nuevoOrdenamiento === ordenamientoActual
+  ) {
+    return;
   }
+
+  paginacion.page = nuevaPagina;
+  paginacion.itemsPerPage = nuevoTamano;
+
+  const orden = Array.isArray(opciones.sortBy) ? opciones.sortBy[0] : null;
+  sortBy.value = orden?.key || null;
+  sortDesc.value = orden?.order || false;
 
   traerDatos();
 };

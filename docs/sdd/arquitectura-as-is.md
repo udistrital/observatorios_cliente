@@ -2,8 +2,8 @@
 
 ## Referencia
 
-Inspección de `observatorios_cliente@8537cb7104042cb1bd7874bb0d3cf8baa991d45e`
-el 2026-11-10. Se aplican conceptos de C4 y vistas de ISO/IEC/IEEE 42010 sin
+Inspección del historial `102cee4`/`210cf22` y la implementación local de
+`PROY-TOBE-010` el 2026-12-03. Se aplican conceptos de C4 y vistas de ISO/IEC/IEEE 42010 sin
 declarar conformidad.
 
 ## Contexto
@@ -11,13 +11,14 @@ declarar conformidad.
 ```mermaid
 flowchart LR
     U[Usuario] -->|Navegador| SPA[observatorios_cliente]
-    SPA -->|REST JSON y multipart| CRUD[observatorios_crud]
-    SPA -->|Carga consulta eliminación| GD[Gestor Documental]
+    SPA -->|REST de dominio y metadatos| CRUD[observatorios_crud]
+    SPA -->|Carga consulta reemplazo eliminación| GD[Gestor Documental]
     SPA -->|Autenticación y perfil| OAS[Servicios OAS]
     SPA -.->|Componentes legados| MID[observatorios_mid]
 ```
 
-- [VERIFICADO] CRUD y Gestor son integraciones activas.
+- [VERIFICADO] CRUD y Gestor son integraciones activas; el visor usa un GET directo
+  al Gestor y no consulta el CRUD para obtener contenido.
 - [VERIFICADO] MID permanece en componentes legados con base vacía.
 - [NO VERIFICADO] Implementación y controles internos de Gestor/OAS.
 
@@ -81,18 +82,24 @@ sequenceDiagram
     U->>T: abrir documento
     T->>R: /documentos/{hash}
     R->>V: carga vista autenticada
-    V->>G: GET document/{hash}
-    G-->>V: base64 y metadatos
+    V->>G: GET document/{hash} + Bearer
+    G-->>V: JSON con base64 y metadatos
     V->>V: representa PDF Word o Excel localmente
     V-->>U: vista de solo lectura
 ```
+
+[VERIFICADO] El identificador original queda visible y no existe solicitud previa,
+cifrado ni TTL. El cliente consulta directamente el Gestor y no usa CRUD ni MID en
+este flujo. La revisión del Gestor no encontró uso del Bearer ni ACL por documento;
+la autorización efectiva no está demostrada y bloquea producción.
 
 ## Estado y acceso
 
 - [VERIFICADO] La guarda espera token hasta 2 segundos y luego usuario hasta 2
   segundos (`router/index.js:180-201`).
-- [VERIFICADO] `localStorage` o `sessionStorage` habilitan navegación, pero la
-  mayoría de clientes CRUD solo adjunta el primero.
+- [VERIFICADO] `localStorage` o `sessionStorage` habilitan navegación;
+  `gestorDocumentalService.js` reconoce ambos para el visor, pero la mayoría de los
+  clientes CRUD solo adjunta el primero.
 - [VERIFICADO] Las rutas permitidas y la regla `to.path.includes("/panel")` no son
   equivalentes a autorización por operación.
 - [VERIFICADO] La guarda hidrata el factor desde el servicio; si falla crea un

@@ -5,8 +5,8 @@
 | Campo | Valor |
 |---|---|
 | Sistema | `observatorios_cliente` |
-| Estado | TO-BE con implementación observada; aprobación y convergencia [NO VERIFICADO] |
-| Referencia | `8537cb7`, 2026-11-10 |
+| Estado | Implementación de renderizado conservada; obtención actual definida por `PROY-TOBE-010` |
+| Referencia | `102cee4` + `PROY-TOBE-010`, 2026-12-03 |
 | Evidencia implementada | `DocumentoVisor.vue`, `documentViewer.js`, prueba y router |
 
 ## Contexto
@@ -22,8 +22,8 @@ registra puertas pendientes; no afirma aprobación institucional retroactiva.
 
 | ID | Requisito | Estado observado |
 |---|---|---|
-| REQ-VISOR-001 | Ruta autenticada `/documentos/:hash`. | [VERIFICADO] implementado |
-| REQ-VISOR-002 | Obtener documento del Gestor con Bearer. | [VERIFICADO] implementado |
+| REQ-VISOR-001 | Ruta autenticada `/documentos/:hash`; el identificador original aparece en URL. | [VERIFICADO] implementado por PROY-TOBE-010 |
+| REQ-VISOR-002 | Obtener documento por GET directo al Gestor con Bearer. | [VERIFICADO] implementado por PROY-TOBE-010 |
 | REQ-VISOR-003 | Representar PDF, DOC/DOCX y XLS/XLSX localmente. | [VERIFICADO] implementado estáticamente |
 | REQ-VISOR-004 | No enviar el contenido a visores externos. | [VERIFICADO] no se observan llamadas de visor externo |
 | REQ-VISOR-005 | Mostrar carga, error y reintento; liberar URLs temporales. | [VERIFICADO] implementado |
@@ -42,13 +42,17 @@ registra puertas pendientes; no afirma aprobación institucional retroactiva.
 
 ## Pruebas y puertas de convergencia
 
-`documentViewer.spec.js` cubre 5 casos utilitarios. Faltan pruebas de componente,
-servicio, router, errores, limpieza y accesibilidad. Antes de declarar convergencia
-se debe confirmar contrato del Gestor, límite de tamaño, navegadores soportados,
-revisión de seguridad de librerías y resultado de build/test en Node compatible.
+`documentViewer.spec.js` cubre 5 casos utilitarios y `DocumentoVisor.spec.js`
+comprueba la ruta histórica al Gestor. Faltan pruebas de accesibilidad y extremo a
+extremo. Antes de declarar
+convergencia completa se debe confirmar límite de tamaño, navegadores soportados y
+revisión de seguridad de librerías.
 
 ## Riesgos y decisiones
 
 Carga completa en memoria, timeout de 100 s, dependencia de MIME/metadatos externos
-y procesamiento de contenido no confiable. [PROPUESTA] Las decisiones pendientes
-requieren aprobación; esta spec no autoriza nuevos cambios.
+y procesamiento de contenido no confiable. El hash visible no es autorización y
+el Gestor inspeccionado no aplica una ACL por documento comprobable; producción
+permanece bloqueada.
+[PROPUESTA] Las decisiones pendientes requieren aprobación; esta spec no autoriza
+nuevos cambios.

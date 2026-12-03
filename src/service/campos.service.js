@@ -2,7 +2,10 @@ import axios from "axios";
 import { environment } from "@/environments/environment";
 
 function getToken() {
-  return localStorage.getItem("access_token");
+  return (
+    localStorage.getItem("access_token") ||
+    sessionStorage.getItem("access_token")
+  );
 }
 
 function getAuthHeaders() {
@@ -82,10 +85,11 @@ export const camposService = {
     return response.data;
   },
 
-  async listarData(idEstructura, params = {}) {
+  async listarData(idEstructura, params = {}, config = {}) {
     const response = await api.get(
       `/campos/datos/${idEstructura}/`,
       {
+        ...config,
         params,
       }
     );

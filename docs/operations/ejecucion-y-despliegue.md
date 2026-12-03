@@ -2,8 +2,9 @@
 
 ## Referencia
 
-`observatorios_cliente@8537cb7`, inspeccionado el 2026-11-10. No se instalaron
-dependencias ni se contactaron servicios externos.
+Historial `102cee4`/`210cf22` más la implementación local de `PROY-TOBE-010`,
+inspeccionado el 2026-12-03. No se contactaron servicios externos ni se realizó verificación
+end-to-end.
 
 ## Requisitos y scripts confirmados
 
@@ -70,17 +71,28 @@ npm run test -- --run
 npm run build:local
 ```
 
-La primera prueba cubre solo utilidades del visor. `build:local` modifica el archivo
-ignorado `environment.js`, no el código versionado. Debe usarse configuración local
-y nunca apuntar una prueba manual a producción sin autorización.
+Vitest cubre utilidades, visor, enlaces, tarjetas y carga inicial. `build:local`
+modifica el archivo ignorado `environment.js`, no el código versionado. El
+2026-12-03 se ejecutaron 33 casos y el build local; ambos terminaron correctamente.
+No se abrió navegador ni se contactaron CRUD, Elasticsearch o Gestor.
 
 ## Troubleshooting
 
 | Síntoma | Evidencia y comprobación |
 |---|---|
 | Falta `environment.js` | Ejecutar un script `dev:*` o `build:*`; no crear configuración ad hoc. |
-| Navega pero CRUD no recibe Bearer | Token puede estar solo en `sessionStorage`; servicios CRUD leen `localStorage`. |
-| Visor agota tiempo | Gestor tiene timeout de 100 s; revisar tamaño y respuesta sin registrar el archivo. |
+| Navega pero CRUD no recibe Bearer | La mayoría de servicios CRUD solo lee `localStorage`; `campos.service.js` reconoce también `sessionStorage`. |
+| Visor agota tiempo | El GET directo al Gestor tiene timeout cliente de 100 s. Revisar gateway/Gestor sin registrar token, hash ni contenido. |
+| Hash falla en `/documentos/...` | Confirmar que el hash original sigue activo y que `GESTOR_DOCUMENTAL` corresponde al ambiente; no existe una referencia `v1_` ni un POST previo al CRUD. |
+
+## Compatibilidad y puerta de producción
+
+- Desplegar el cliente restaurado antes o simultáneamente con el CRUD que retira
+  `/campos/documentos/*`; retirar primero el API produce 404 en clientes antiguos.
+- Enlaces históricos `/documentos/v1_...` no son compatibles: se interpretan como
+  hash y el Gestor los rechazará.
+- **Producción bloqueada:** la revisión estática no demuestra ACL por documento en
+  el Gestor y no se ejecutó una prueba E2E de denegación al cambiar el ID.
 | Ruta directa de panel falla | Comprobar stores de observatorio/panel y parámetros; algunos no se hidratan. |
 | DELETE 204 no retorna datos | `peticionAPI` tiene tratamiento especial de 200. |
 

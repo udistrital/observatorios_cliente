@@ -12,15 +12,15 @@
 flowchart LR
   U[Usuario] --> C[observatorios_cliente\nSPA Vue]
   C -->|REST api/v1| CRUD[observatorios_crud]
-  C -->|binarios| GD[Gestor Documental]
+  C -->|carga consulta reemplazo eliminación| GD[Gestor Documental]
   C -.->|componentes legados| MID[observatorios_mid]
 ```
 
 ## Contratos e interacciones esperadas
 | Sistema destino | Propósito | Evidencia técnica |
 |---|---|---|
-| `observatorios_crud` | CRUD de entidades del dominio observatorios | Variables de entorno/front y servicios axios |
-| Gestor Documental | Binarios: alta, consulta y eliminación | `gestorDocumentalService.js`, tablero y visor |
+| `observatorios_crud` | CRUD del dominio, metadatos e identificador documental | `campos.service.js`, tablero |
+| Gestor Documental | Binarios: alta, consulta por identificador, reemplazo y eliminación directos | `gestorDocumentalService.js`, tablero, visor |
 | `observatorios_mid` | Flujo anterior no configurado | Componentes `archivos/` con base vacía |
 
 ## Riesgos técnicos

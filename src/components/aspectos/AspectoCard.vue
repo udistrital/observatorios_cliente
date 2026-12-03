@@ -20,6 +20,9 @@
         variant="text"
         size="small"
         color="primary"
+        :aria-label="abierto ? 'Contraer aspecto' : 'Expandir aspecto'"
+        :aria-expanded="abierto"
+        :aria-controls="contenidoId"
         @click.stop="$emit('toggle', aspecto.id)"
       >
         <v-icon>
@@ -30,26 +33,35 @@
 
     <v-expand-transition>
       <div
-        v-if="abierto"
+        v-if="haSidoAbierto"
+        v-show="abierto"
+        :id="contenidoId"
         class="aspecto-card__content"
       >
-        <AspectoActions
-          :aspecto="aspecto"
-          :puede-gestionar="puedeGestionar"
-          @ver="$emit('ver', aspecto)"
-          @editar="$emit('editar', aspecto)"
-          @cambiar-estado="$emit('cambiar-estado', aspecto)"
-          @eliminar="$emit('eliminar', aspecto)"
-        />
+        <template v-if="puedeGestionar">
+          <AspectoActions
+            :aspecto="aspecto"
+            :puede-gestionar="puedeGestionar"
+            @ver="$emit('ver', aspecto)"
+            @editar="$emit('editar', aspecto)"
+            @cambiar-estado="$emit('cambiar-estado', aspecto)"
+            @eliminar="$emit('eliminar', aspecto)"
+          />
 
-        <AspectoEstructurasTable
+          <AspectoEstructurasTable
+            :estructuras="aspecto.estructuras_evidencias || []"
+            :puede-gestionar="puedeGestionar"
+            @crear="$emit('crear-estructura', aspecto)"
+            @ver="$emit('ver-estructura', $event)"
+            @editar="$emit('editar-estructura', aspecto, $event)"
+            @cambiar-estado="$emit('cambiar-estado-estructura', aspecto, $event)"
+            @ir="$emit('ir-estructura', $event)"
+          />
+        </template>
+
+        <AspectoEstructurasConsulta
+          v-else
           :estructuras="aspecto.estructuras_evidencias || []"
-          :puede-gestionar="puedeGestionar"
-          @crear="$emit('crear-estructura', aspecto)"
-          @ver="$emit('ver-estructura', $event)"
-          @editar="$emit('editar-estructura', aspecto, $event)"
-          @cambiar-estado="$emit('cambiar-estado-estructura', aspecto, $event)"
-          @ir="$emit('ir-estructura', $event)"
         />
       </div>
     </v-expand-transition>
@@ -57,10 +69,12 @@
 </template>
 
 <script setup>
+import { ref, useId, watch } from "vue";
 import AspectoActions from "./AspectoActions.vue";
 import AspectoEstructurasTable from "./AspectoEstructurasTable.vue";
+import AspectoEstructurasConsulta from "./AspectoEstructurasConsulta.vue";
 
-defineProps({
+const props = defineProps({
   aspecto: {
     type: Object,
     required: true,
@@ -91,6 +105,18 @@ defineEmits([
   "cambiar-estado-estructura",
   "ir-estructura",
 ]);
+
+const contenidoId = `contenido-aspecto-${useId()}`;
+const haSidoAbierto = ref(props.abierto);
+
+watch(
+  () => props.abierto,
+  (abierto) => {
+    if (abierto) {
+      haSidoAbierto.value = true;
+    }
+  }
+);
 </script>
 
 <style scoped>

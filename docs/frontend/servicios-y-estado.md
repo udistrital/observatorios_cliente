@@ -5,8 +5,9 @@
 | Cliente | Base | Token | Uso |
 |---|---|---|---|
 | `conexion_api.js` | `MAIN_BACKEND` | Solo `localStorage` | Helper `peticionAPI` usado por componentes |
-| Servicios de procesos/factores/características/aspectos/estructuras/campos | `MAIN_BACKEND` | Solo `localStorage` | Operaciones de dominio |
-| `gestorDocumentalService.js` | `GESTOR_DOCUMENTAL` | `localStorage` o `sessionStorage` | Carga, consulta y eliminación de binarios; timeout 100 s |
+| Servicios de procesos/factores/características/aspectos/estructuras | `MAIN_BACKEND` | Solo `localStorage` | Operaciones de dominio |
+| `campos.service.js` | `MAIN_BACKEND` | `localStorage` o `sessionStorage` | Campos y registros; no participa en la obtención del visor |
+| `gestorDocumentalService.js` | `GESTOR_DOCUMENTAL` | `localStorage` o `sessionStorage` | Carga, consulta, reemplazo y eliminación de binarios; timeout 100 s |
 | `fetch` legado | base local vacía o Gestor | Inconsistente | Componentes `archivos/` |
 
 [VERIFICADO] No hay interceptor central de 401, renovación, cancelación ni timeout
@@ -32,7 +33,7 @@ consumidor puede mostrar otro.
 | Gráficos | `GET/POST graficos/{panel}/`; `PUT/DELETE graficos/{panel}/{grafico}/`; `GET .../construir/` | panel/gráficas |
 | Constructor | GET configuración/campos/tipos; POST prueba | componentes de creación de gráfica |
 | Inactivo | `GET agregaciones/observatorios` | componente no enrutado |
-| Gestor | `POST document/uploadAnyFormat`; `GET/DELETE document/{hash}` | tablero y visor |
+| Gestor | `POST document/uploadAnyFormat`; `GET/DELETE document/{hash}` | tablero, visor y componentes legados |
 | MID legado | `POST/PUT /documento` | `components/archivos/` |
 
 Conteo de auditoría: 60 patrones invocados y 4 declarados sin consumidor directo.
@@ -48,6 +49,8 @@ hermanos; la referencia estable remota debe fijarse al commit de entrega.
 | Alta/edición | Servicio o `peticionAPI` | SweetAlert/Vuetify confirma, llama API y recarga lista. |
 | DELETE con 204 | `peticionAPI` | El helper trata especialmente 200; 204 puede retornar `undefined`. |
 | Carga documental | Gestor y luego campos | Extrae enlace, crea registro y refresca; alta sin compensación si falla CRUD. |
+| Visualización documental | Gestor Documental | Abre `/documentos/{hash}` y ejecuta `GET document/{hash}` con Bearer; conserva el renderizado local y no consulta CRUD/MID para el contenido. |
+| Consulta por aspecto no admin | Estructuras y campos CRUD | Al abrir el aspecto consulta definición y registros activos por estructura; cada tarjeta conserva carga, error, orden y paginación, con máximo cuatro solicitudes concurrentes. |
 | Reemplazo documental | Gestor, CRUD, Gestor | Sube nuevo, actualiza registro y elimina anterior; intenta borrar nuevo si falla CRUD. |
 | Eliminación documental | CRUD y luego Gestor | Puede quedar binario huérfano si falla segunda operación. |
 | Limpieza de estructura | CRUD | Vacía registros; no recorre hashes para eliminar binarios. |
@@ -73,4 +76,7 @@ hermanos; la referencia estable remota debe fijarse al commit de entrega.
 - [VERIFICADO] Solo 5 de 16 `v-form` llaman explícitamente `.validate()`.
 - [VERIFICADO] No hay límite de tamaño antes de convertir el archivo completo a
   base64.
+- [VERIFICADO] El hash visible no es autorización. El Gestor inspeccionado no usa
+  el Bearer ni aplica una ACL usuario/documento comprobable; producción queda
+  bloqueada hasta implementar y probar la denegación por objeto.
 - [NO VERIFICADO] Validación y saneamiento equivalentes en proveedores.

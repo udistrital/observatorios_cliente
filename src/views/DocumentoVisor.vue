@@ -514,7 +514,9 @@ const cargarDocumento = async () => {
       throw new Error("No se recibio un identificador de documento valido.");
     }
 
-    const respuesta = await gestorDocumentalApi.get(`document/${encodeURIComponent(hash)}`);
+    const respuesta = await gestorDocumentalApi.get(
+      `document/${encodeURIComponent(hash)}`
+    );
 
     if (cargaActual !== idCarga) return;
 
@@ -545,7 +547,9 @@ const cargarDocumento = async () => {
   } catch (error) {
     if (cargaActual !== idCarga) return;
 
-    console.error("Error al visualizar documento:", error);
+    console.error("Error al visualizar documento.", {
+      status: error?.response?.status,
+    });
     mensajeError.value = mensajeErrorHttp(error);
   } finally {
     if (cargaActual === idCarga) {
