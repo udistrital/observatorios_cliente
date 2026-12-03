@@ -94,7 +94,7 @@ src/
 `-- main.js          inicializacion de la aplicacion
 ```
 
-Las funcionalidades de estructura se reparten entre `components/aspectos/`, `components/estructuras/` y `components/tablero/`. `components/archivos/` contiene una implementacion legada que permanece enrutable, pero el flujo documental actual se gestiona desde el tablero.
+Las funcionalidades de estructura se reparten entre `components/aspectos/`, `components/estructuras/` y `components/tablero/`. Los administradores conservan la tabla de gestión de estructuras; al desplegar un aspecto, los demás usuarios consultan el contenido activo en tarjetas con paginación independiente. `components/archivos/` contiene una implementacion legada que permanece enrutable, pero el flujo documental actual se gestiona desde el tablero.
 
 ## Integracion con APIs
 
@@ -148,7 +148,7 @@ No existe un script de lint.
 npm run test -- --run
 ```
 
-Vite configura Vitest con entorno `jsdom`, declarado como dependencia directa. `documentViewer.spec.js` y `enlaces.spec.js` contienen diez pruebas unitarias; no se identificaron pruebas del router, servicios, stores o componentes.
+Vite configura Vitest con entorno `jsdom`, declarado como dependencia directa. La suite contiene veinte pruebas para visor, enlaces, consulta/paginación por estructura y ramas de componentes por rol; no se identificaron pruebas del router o stores.
 
 ## Build
 

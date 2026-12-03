@@ -51,6 +51,7 @@ hermanos; la referencia estable remota debe fijarse al commit de entrega.
 | DELETE con 204 | `peticionAPI` | El helper trata especialmente 200; 204 puede retornar `undefined`. |
 | Carga documental | Gestor y luego campos | Extrae enlace, crea registro y refresca; alta sin compensación si falla CRUD. |
 | Visualización documental | CRUD referencia y luego CRUD contenido | Envía cuatro IDs, abre `/documentos/{referencia}` y conserva renderizado local; no consulta Gestor/MID directamente. |
+| Consulta por aspecto no admin | Estructuras y campos CRUD | Al abrir el aspecto consulta definición y registros activos por estructura; cada tarjeta conserva carga, error, orden y paginación, con máximo cuatro solicitudes concurrentes. |
 | Reemplazo documental | Gestor, CRUD, Gestor | Sube nuevo, actualiza registro y elimina anterior; intenta borrar nuevo si falla CRUD. |
 | Eliminación documental | CRUD y luego Gestor | Puede quedar binario huérfano si falla segunda operación. |
 | Limpieza de estructura | CRUD | Vacía registros; no recorre hashes para eliminar binarios. |

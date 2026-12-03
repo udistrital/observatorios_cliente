@@ -3,7 +3,7 @@
 ## Identidad
 
 Sistema `observatorios_cliente`; estado AS-IS; referencia `102cee4` +
-`PROY-TOBE-009`, 2026-11-11.
+`PROY-TOBE-006/009`, 2026-12-02.
 Evidencia: router, vistas de procesos y componentes/servicios de jerarquía.
 
 ## Objetivo y alcance
@@ -22,6 +22,7 @@ del servidor.
 | REQ-CLI-JER-003 | Permitir CUD visible a admin. | BR-003: rol normalizado `ADMIN_OBSERVATORIOS`. |
 | REQ-CLI-JER-004 | Conservar rutas antiguas. | BR-004: compatibilidad sin `proceso_id`. |
 | REQ-CLI-JER-005 | Proveer contexto al visor documental. | BR-005: el tablero combina `proceso_id`, `factor_id`, `estructura_id` y hash antes de solicitar una referencia. |
+| REQ-CLI-JER-006 | Consultar evidencias dentro del aspecto. | BR-006: no admin recibe tarjetas activas ordenadas; admin conserva la tabla de gestión. |
 
 ## Criterios
 
@@ -33,6 +34,8 @@ del servidor.
   presentan; [NO VERIFICADO] el API las rechaza si se invoca directamente.
 - **AC-004**: Si falta proceso, factor o estructura, el tablero no solicita la
   referencia y muestra error de contexto incompleto.
+- **AC-005**: Al desplegar un aspecto no admin, cada estructura activa consulta su
+  contenido una vez y conserva estado/paginación propios al contraer y reabrir.
 
 ## Contratos, NFR y pruebas
 
