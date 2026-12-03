@@ -108,10 +108,11 @@ export const camposService = {
     return response.data;
   },
 
-  async listarData(idEstructura, params = {}) {
+  async listarData(idEstructura, params = {}, config = {}) {
     const response = await api.get(
       `/campos/datos/${idEstructura}/`,
       {
+        ...config,
         params,
       }
     );

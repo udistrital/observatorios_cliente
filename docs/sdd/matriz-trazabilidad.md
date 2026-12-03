@@ -15,11 +15,12 @@ aprobado.
 | REQ-ASIS-CLI-008 | Gestionar panel/gráficas | BR-008 usa dashboard seleccionado; AC-008 persiste configuración | Paneles | `components/panel/` | No | [VERIFICADO], rol insuficiente |
 | REQ-ASIS-CLI-009 | Administrar observatorios | BR-009 solo ruta administrativa; AC-009 recarga lista tras mutación | Administración | componentes de observatorios | No | [VERIFICADO] UI |
 | REQ-ASIS-CLI-010 | Usar flujo MID anterior | BR-010 pretendía POST/PUT documento; AC-010 no reproducido | `components/archivos/` | fetch legado | No | [INFERIDO] no operativo |
+| REQ-ASIS-CLI-011 | Consultar evidencias por aspecto | BR-011 no admin recibe tarjetas activas/ordenadas y un pop-up espera la carga inicial agregada; AC-011 paginación/reapertura no reabren el pop-up y aspectos simultáneos no lo cierran antes | Aspectos/Tablero | `AspectoEstructurasConsulta.vue`; `cargaEstructurasPopup.js`; `EstructuraConsultaCard.vue`; `estructuraConsulta.js` | 21 casos nuevos | [VERIFICADO] unitario/componente; sin E2E/DevTools; autorización servidor pendiente |
 
 ## Cobertura de pruebas
 
-- Documentados: 10 requisitos AS-IS.
-- Con prueba existente identificada: 2 (`REQ-ASIS-CLI-004` y `006`, parciales).
+- Documentados: 11 requisitos AS-IS.
+- Con prueba existente identificada: 3 (`REQ-ASIS-CLI-004`, `006` y `011`; las dos primeras parciales).
 - Sin prueba identificada: 8.
 - [NO VERIFICADO] No se calculó cobertura de líneas ni de ramas.
 
@@ -28,4 +29,5 @@ aprobado.
 REQ-003 a REQ-009 deben trazarse también al OpenAPI del CRUD y a
 [`matriz_interacciones.md`](matriz_interacciones.md). REQ-005 y REQ-007 dependen
 directamente del contrato del Gestor; REQ-006 depende de CRUD `PROY-TOBE-008`, que
-reenvía el Bearer al Gestor. No se verificó el flujo end-to-end.
+reenvía el Bearer al Gestor. REQ-011 reutiliza la paginación de registros y el
+flujo documental sin cambiar el contrato. No se verificó el flujo end-to-end.
