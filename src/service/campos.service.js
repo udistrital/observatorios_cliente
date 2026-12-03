@@ -37,29 +37,6 @@ api.interceptors.request.use((config) => {
 });
 
 export const camposService = {
-  async solicitarReferenciaDocumento(data) {
-    const response = await api.post(
-      "/campos/documentos/referencias/",
-      data,
-      {
-        timeout: 15000,
-      }
-    );
-
-    return response.data;
-  },
-
-  async obtenerContenidoDocumento(referencia) {
-    const response = await api.get(
-      `/campos/documentos/${encodeURIComponent(referencia)}/`,
-      {
-        timeout: 240000,
-      }
-    );
-
-    return response.data;
-  },
-
   async listarTipos() {
     const response = await api.get("/campos/tipos");
 

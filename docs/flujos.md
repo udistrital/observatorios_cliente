@@ -66,13 +66,14 @@ Registrar o actualizar documento asociado a datos de estructura.
 
 ## Flujo activo: visualización documental
 
-1. El tablero obtiene proceso, factor, estructura y hash del registro.
-2. Abre una pestaña vacía y POSTea esos cuatro IDs a
-   `MAIN_BACKEND/campos/documentos/referencias/` con Bearer.
-3. Navega la pestaña a `/documentos/{referencia}`.
-4. El visor GETea `MAIN_BACKEND/campos/documentos/{referencia}/` con Bearer.
-5. Procesa localmente el JSON para PDF, Word o Excel sin cambiar el renderizado.
+1. El tablero o la tarjeta obtiene el hash original del registro.
+2. La función compartida abre `/documentos/{hash}` en una pestaña nueva, sin
+   solicitar una referencia al CRUD.
+3. El visor ejecuta `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer, sin body ni
+   query params y con timeout de 100 segundos.
+4. Procesa localmente el JSON para PDF, Word o Excel sin cambiar el renderizado.
 
-El visor no consulta directamente Gestor ni MID. El CRUD solo comprueba sintaxis
-Bearer y reenvía la credencial al Gestor; la referencia es transferible durante el
-TTL y no sustituye los permisos efectivos del Gestor.
+El visor no consulta CRUD ni MID para obtener el contenido. El identificador no es
+autorización: el Gestor inspeccionado no usa el Bearer ni implementa una ACL
+usuario/documento comprobable. Producción está bloqueada hasta resolver y probar
+esa autorización.

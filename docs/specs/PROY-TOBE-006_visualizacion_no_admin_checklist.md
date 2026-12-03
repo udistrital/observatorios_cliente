@@ -24,7 +24,7 @@
 
 ## Seguridad e integración
 
-- [x] Documentos usan referencia opaca del CRUD y visor interno.
+- [x] Documentos usan hash original y el mismo visor interno del tablero.
 - [x] Hash documental no se presenta como columna.
 - [x] Enlaces solo navegan si son HTTP(S) válidos y usan `noopener noreferrer`.
 - [x] No se modificaron endpoints, mappings ni servicios externos.
@@ -33,7 +33,7 @@
 
 ## Calidad
 
-- [x] `npm run test -- --run`: 31/31 casos aprobados con Node 20.
+- [x] `npm run test -- --run`: 33/33 casos aprobados con Node 20.
 - [x] `npm run build:local`: aprobado con Node 20.
 - [x] `git diff --check`: sin errores.
 - [ ] Prueba visual/E2E con servicios reales.

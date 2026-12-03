@@ -147,7 +147,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { camposService } from "@/service/campos.service";
+import gestorDocumentalApi from "@/service/gestorDocumentalService";
 import {
   base64ABytes,
   etiquetaColumna,
@@ -501,7 +501,7 @@ const mensajeErrorHttp = (error) => {
 
 const cargarDocumento = async () => {
   const cargaActual = ++idCarga;
-  const referencia = String(route.params.referencia || "").trim();
+  const hash = String(route.params.hash || "").trim();
 
   limpiarVisualizacion();
   cargando.value = true;
@@ -510,11 +510,13 @@ const cargarDocumento = async () => {
   extension.value = "";
 
   try {
-    if (!referencia) {
-      throw new Error("No se recibio una referencia de documento valida.");
+    if (!hash) {
+      throw new Error("No se recibio un identificador de documento valido.");
     }
 
-    const respuesta = await camposService.obtenerContenidoDocumento(referencia);
+    const respuesta = await gestorDocumentalApi.get(
+      `document/${encodeURIComponent(hash)}`
+    );
 
     if (cargaActual !== idCarga) return;
 
@@ -566,7 +568,7 @@ const cerrarVisor = () => {
   }, 100);
 };
 
-watch(() => route.params.referencia, cargarDocumento, { immediate: true });
+watch(() => route.params.hash, cargarDocumento, { immediate: true });
 
 onBeforeUnmount(() => {
   idCarga++;

@@ -24,7 +24,7 @@ desmontar.
    todas las tarjetas o al desmontar el aspecto.
 7. Coordinar varios aspectos con tokens globales y aplicar timeout de 30 segundos y
    `AbortController` sin cambiar endpoints.
-8. Reutilizar el flujo cifrado de documentos y la tabla en el tablero actual.
+8. Reutilizar el flujo de apertura por hash original y la tabla en el tablero actual.
 9. Cubrir roles, carga lenta, concurrencia, errores, cancelación, reapertura,
    paginación y documentos con Vitest.
 10. Actualizar spec, backlog y matrices SDD.

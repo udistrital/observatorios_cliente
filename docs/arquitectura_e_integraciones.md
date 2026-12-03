@@ -11,17 +11,16 @@
 ```mermaid
 flowchart LR
   U[Usuario] --> C[observatorios_cliente\nSPA Vue]
-  C -->|REST api/v1 y visor| CRUD[observatorios_crud]
-  C -->|carga reemplazo eliminación| GD[Gestor Documental]
-  CRUD -->|consulta validada| GD
+  C -->|REST api/v1| CRUD[observatorios_crud]
+  C -->|carga consulta reemplazo eliminación| GD[Gestor Documental]
   C -.->|componentes legados| MID[observatorios_mid]
 ```
 
 ## Contratos e interacciones esperadas
 | Sistema destino | Propósito | Evidencia técnica |
 |---|---|---|
-| `observatorios_crud` | CRUD del dominio y visualización por referencia cifrada | `campos.service.js`, tablero y visor |
-| Gestor Documental | Binarios: alta, reemplazo y eliminación directos; consulta indirecta por CRUD | `gestorDocumentalService.js`, tablero |
+| `observatorios_crud` | CRUD del dominio, metadatos e identificador documental | `campos.service.js`, tablero |
+| Gestor Documental | Binarios: alta, consulta por identificador, reemplazo y eliminación directos | `gestorDocumentalService.js`, tablero, visor |
 | `observatorios_mid` | Flujo anterior no configurado | Componentes `archivos/` con base vacía |
 
 ## Riesgos técnicos

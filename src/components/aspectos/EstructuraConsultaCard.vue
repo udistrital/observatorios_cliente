@@ -80,9 +80,8 @@ import { useRouter } from "vue-router";
 import Swal from "sweetalert2";
 import EstructuraDatosTable from "@/components/tablero/EstructuraDatosTable.vue";
 import { useEstructuraConsulta } from "@/components/tablero/estructuraConsulta";
-import { camposService } from "@/service/campos.service";
 import {
-  abrirVisorDocumentoSeguro,
+  abrirVisorDocumento,
   obtenerMensajeConsultaDocumento,
 } from "@/utils/documentos";
 
@@ -90,14 +89,6 @@ const props = defineProps({
   estructura: {
     type: Object,
     required: true,
-  },
-  procesoId: {
-    type: [String, Number],
-    default: "",
-  },
-  factorId: {
-    type: [String, Number],
-    default: "",
   },
 });
 
@@ -141,18 +132,12 @@ const reintentarSinPropagar = () => {
 
 const verDocumento = async (item) => {
   try {
-    await abrirVisorDocumentoSeguro({
+    abrirVisorDocumento({
       registro: item?.raw || item,
-      procesoId: props.procesoId,
-      factorId: props.factorId,
-      estructuraId: estructura.value.id,
-      solicitarReferencia: (payload) => {
-        return camposService.solicitarReferenciaDocumento(payload);
-      },
-      resolverVisor: (referencia) => {
+      resolverVisor: (hash) => {
         return router.resolve({
           name: "documentoVisor",
-          params: { referencia },
+          params: { hash },
         }).href;
       },
     });

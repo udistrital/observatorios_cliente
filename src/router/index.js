@@ -148,7 +148,7 @@ const routes = [
     component: () => import("../components/archivos/ArchivosGestion.vue"),
   },
   {
-    path: "/documentos/:referencia",
+    path: "/documentos/:hash",
     name: "documentoVisor",
     component: () => import("../views/DocumentoVisor.vue"),
   },

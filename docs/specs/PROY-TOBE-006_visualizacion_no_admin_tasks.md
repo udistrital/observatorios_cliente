@@ -5,7 +5,7 @@
 - [x] Crear tarjetas de consulta directa por estructura activa y ordenada.
 - [x] Extraer tabla/paginador reutilizable y adaptar el tablero individual.
 - [x] Implementar estado y paginación independientes con tamaño inicial 10.
-- [x] Mantener enlaces seguros y visualización documental por referencia CRUD.
+- [x] Mantener enlaces seguros y visualización documental compartida por hash.
 - [x] Implementar carga perezosa, deduplicación y límite de concurrencia.
 - [x] Agregar estados vacíos, carga, error y reintento independientes.
 - [x] Coordinar la carga inicial de todas las tarjetas con `Promise.allSettled`.
