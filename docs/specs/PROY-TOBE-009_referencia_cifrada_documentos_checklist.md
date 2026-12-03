@@ -1,5 +1,7 @@
 # Checklist de PROY-TOBE-009
 
+> **HISTÓRICO/RETIRADO (2026-12-03).** No representa una puerta vigente.
+
 ## Antes de implementar
 
 - [x] Spec aprobada; plan y tareas cubren todos los AC.

@@ -2,8 +2,8 @@
 
 ## Referencia
 
-Inspección de `102cee4` y la implementación local de `PROY-TOBE-009` el
-2026-11-12. Se aplican conceptos de C4 y vistas de ISO/IEC/IEEE 42010 sin
+Inspección del historial `102cee4`/`210cf22` y la implementación local de
+`PROY-TOBE-010` el 2026-12-03. Se aplican conceptos de C4 y vistas de ISO/IEC/IEEE 42010 sin
 declarar conformidad.
 
 ## Contexto
@@ -11,15 +11,14 @@ declarar conformidad.
 ```mermaid
 flowchart LR
     U[Usuario] -->|Navegador| SPA[observatorios_cliente]
-    SPA -->|REST, referencia y contenido del visor| CRUD[observatorios_crud]
-    SPA -->|Carga reemplazo eliminación| GD[Gestor Documental]
-    CRUD -->|GET fijo con Bearer reenviado| GD
+    SPA -->|REST de dominio y metadatos| CRUD[observatorios_crud]
+    SPA -->|Carga consulta reemplazo eliminación| GD[Gestor Documental]
     SPA -->|Autenticación y perfil| OAS[Servicios OAS]
     SPA -.->|Componentes legados| MID[observatorios_mid]
 ```
 
-- [VERIFICADO] CRUD y Gestor son integraciones activas; el visor usa CRUD y no un
-  GET directo al Gestor.
+- [VERIFICADO] CRUD y Gestor son integraciones activas; el visor usa un GET directo
+  al Gestor y no consulta el CRUD para obtener contenido.
 - [VERIFICADO] MID permanece en componentes legados con base vacía.
 - [NO VERIFICADO] Implementación y controles internos de Gestor/OAS.
 
@@ -79,29 +78,27 @@ sequenceDiagram
     participant T as Tablero.vue
     participant R as Vue Router
     participant V as DocumentoVisor.vue
-    participant C as observatorios_crud
+    participant G as Gestor Documental
     U->>T: abrir documento
-    T->>C: POST campos/documentos/referencias/ + contexto + Bearer
-    C-->>T: 200 {referencia}
-    T->>R: /documentos/{referencia}
+    T->>R: /documentos/{hash}
     R->>V: carga vista autenticada
-    V->>C: GET campos/documentos/{referencia}/ + Bearer
-    C-->>V: JSON con base64 y metadatos
+    V->>G: GET document/{hash} + Bearer
+    G-->>V: JSON con base64 y metadatos
     V->>V: representa PDF Word o Excel localmente
     V-->>U: vista de solo lectura
 ```
 
-[VERIFICADO] El CRUD descifra con TTL, revalida la cadena Elasticsearch y consulta
-el Gestor fijo con el Bearer reenviado. El cliente no consulta directamente Gestor
-ni MID en este flujo. El CRUD solo valida sintaxis Bearer, la referencia es
-transferible durante el TTL y los permisos efectivos siguen en el Gestor.
+[VERIFICADO] El identificador original queda visible y no existe solicitud previa,
+cifrado ni TTL. El cliente consulta directamente el Gestor y no usa CRUD ni MID en
+este flujo. La revisión del Gestor no encontró uso del Bearer ni ACL por documento;
+la autorización efectiva no está demostrada y bloquea producción.
 
 ## Estado y acceso
 
 - [VERIFICADO] La guarda espera token hasta 2 segundos y luego usuario hasta 2
   segundos (`router/index.js:180-201`).
 - [VERIFICADO] `localStorage` o `sessionStorage` habilitan navegación;
-  `campos.service.js` reconoce ambos para el visor, pero la mayoría de los demás
+  `gestorDocumentalService.js` reconoce ambos para el visor, pero la mayoría de los
   clientes CRUD solo adjunta el primero.
 - [VERIFICADO] Las rutas permitidas y la regla `to.path.includes("/panel")` no son
   equivalentes a autorización por operación.

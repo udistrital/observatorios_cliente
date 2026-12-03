@@ -7,7 +7,7 @@
 | Sistema dueño | `observatorios_cliente` |
 | Estado | Implementado; pruebas unitarias/de componentes y build ejecutados |
 | Fecha de convergencia | 2026-12-03 |
-| Contratos conservados | `GET /estructuras-evidencias/{id}/`, `GET /campos/datos/{id}/`, flujo `/campos/documentos/...` |
+| Contratos conservados | `GET /estructuras-evidencias/{id}/`, `GET /campos/datos/{id}/`, `GET GESTOR_DOCUMENTAL/document/{hash}` |
 
 ## Historia de Usuario
 
@@ -28,8 +28,8 @@ controles administrativos.
 - `Tabla` representa columnas dinámicas y reutiliza la normalización segura de
   campos tipo `link`.
 - `Documental` oculta el campo reservado `hash` y conserva únicamente la acción
-  de visualización. Esta solicita una referencia al CRUD y abre
-  `/documentos/:referencia`; no consulta directamente Gestor Documental.
+  de visualización. Reutiliza la apertura del tablero, abre `/documentos/:hash` y
+  el visor consulta directamente Gestor Documental.
 - El backend vigente solo admite `Tabla` y `Documental`. No se inventó una tercera
   representación.
 - Cada tarjeta mantiene datos, carga, error, `page`, `itemsPerPage`, total y
@@ -109,10 +109,10 @@ sobrescriben la solicitud más reciente.
    `ADMIN_OBSERVATORIOS`.
 2. Las estructuras y los registros inactivos se excluyen de la consulta no
    administrativa.
-3. No se emiten mutaciones desde las tarjetas. La única operación no GET es el
-   POST de consulta que solicita una referencia documental opaca.
-4. La visualización documental conserva la referencia opaca y la validación de
-   contexto implementada en `observatorios_crud`.
+3. No se emiten mutaciones desde las tarjetas; la consulta documental es un GET del
+   visor al Gestor.
+4. La visualización documental usa el hash original. Este valor no constituye
+   autorización y no hay ACL por documento comprobada en el Gestor.
 5. **LIMITACIÓN VERIFICADA:** el CRUD general no autentica criptográficamente el
    Bearer, no valida `ADMIN_OBSERVATORIOS` para mutaciones y no aplica ACL por
    proceso/estructura. Ocultar botones no corrige esta brecha. No se modificó el
@@ -126,7 +126,7 @@ sobrescriben la solicitud más reciente.
 2. Un no administrador abre un aspecto y ve contenido real sin navegar al tablero.
 3. Cada estructura activa aparece una vez y respeta el orden configurado.
 4. Tablas muestran columnas dinámicas, datos y enlaces HTTP(S) seguros.
-5. Documentales abren el visor mediante una referencia emitida por el CRUD.
+5. Documentales abren el visor mediante el hash original y el flujo compartido.
 6. No se presentan IDs, estados ni mutaciones en la vista no administrativa.
 7. Todas las tarjetas muestran paginador propio con tamaño inicial 10, incluso
    vacías o con un registro.
@@ -159,8 +159,8 @@ control visual.
   de cargas simultáneas.
 - `src/components/tablero/estructuraConsulta.spec.js`: tipos, contrato de orden,
   aislamiento de paginación/datos/errores, timeout y cancelación encadenada.
-- `src/utils/documentos.spec.js`: referencia opaca y contexto requerido.
-- Suite ejecutada con Node 20: 31/31 casos aprobados; 21 casos trazan directamente
+- `src/utils/documentos.spec.js`: apertura por identificador original y hash requerido.
+- Suite ejecutada con Node 20: 33/33 casos aprobados; 22 casos trazan directamente
   la consulta no administrativa y su coordinación inicial.
 - Build local ejecutado con Node 20: aprobado; conserva la advertencia preexistente
   de chunks mayores a 500 kB.

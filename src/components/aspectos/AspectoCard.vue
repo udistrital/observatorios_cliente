@@ -62,8 +62,6 @@
         <AspectoEstructurasConsulta
           v-else
           :estructuras="aspecto.estructuras_evidencias || []"
-          :proceso-id="procesoId"
-          :factor-id="factorId"
         />
       </div>
     </v-expand-transition>
@@ -92,14 +90,6 @@ const props = defineProps({
   puedeGestionar: {
     type: Boolean,
     default: false,
-  },
-  procesoId: {
-    type: [String, Number],
-    default: "",
-  },
-  factorId: {
-    type: [String, Number],
-    default: "",
   },
 });
 

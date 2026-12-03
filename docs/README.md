@@ -1,8 +1,9 @@
 # Documentación técnica de `observatorios_cliente`
 
-Fuente inspeccionada: `102cee4` más la implementación local de
-`PROY-TOBE-009`, 2026-11-12. La evidencia es estática, de pruebas unitarias y
-build; no incluye verificación end-to-end.
+Fuente inspeccionada: historial hasta `102cee4`, retiro selectivo de
+`PROY-TOBE-009` e implementación local de `PROY-TOBE-010`, 2026-12-03. La
+evidencia es estática, de pruebas unitarias y build; no incluye verificación
+end-to-end ni prueba real de autorización documental.
 
 ## Ruta de lectura mínima
 
@@ -31,9 +32,9 @@ build; no incluye verificación end-to-end.
 
 ## Límites verificados
 
-La SPA no persiste el dominio. Carga, reemplazo y eliminación consumen directamente
-Gestor Documental; metadatos/hash y la visualización validada consumen CRUD. El
-visor activo no consulta directamente Gestor ni MID. `observatorios_mid` permanece
+La SPA no persiste el dominio. Carga, visualización, reemplazo y eliminación consumen
+directamente Gestor Documental; metadatos/hash consumen CRUD. El visor activo no
+consulta CRUD ni MID para el contenido. `observatorios_mid` permanece
 en componentes legados y no se considera integración activa.
 
 Los documentos anteriores de arquitectura, flujos y reglas se conservan por

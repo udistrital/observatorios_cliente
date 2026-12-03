@@ -1,5 +1,7 @@
 # Tareas de PROY-TOBE-009
 
+> **HISTÓRICO/RETIRADO (2026-12-03).** Lista conservada solo como evidencia.
+
 | ID | Estado | Dependencias | Tarea | Verificación |
 |---|---|---|---|---|
 | TASK-001 | completada | Ninguna | Cerrar spec y plan coordinados. | Artefactos indexados. |

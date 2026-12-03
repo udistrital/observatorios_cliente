@@ -34,7 +34,7 @@ const router = createRouter({
   routes: [
     { path: "/", component: { render: () => h("div") } },
     {
-      path: "/documentos/:referencia",
+      path: "/documentos/:hash",
       name: "documentoVisor",
       component: { render: () => h("div") },
     },
@@ -447,6 +447,45 @@ describe("carga inicial agregada del aspecto", () => {
       page_size: 10,
     }), expect.any(Object));
     expect(Swal.fire).toHaveBeenCalledTimes(1);
+  });
+
+  it("abre documentos de una tarjeta con el identificador original", async () => {
+    const documentoId = "689fb690-34de-458e-ba16-cee3ec4b5be7";
+    obtenerEstructura.mockResolvedValueOnce({
+      ...crearEstructura("documental"),
+      tipo_evidencia: "Documental",
+      campos: [
+        {
+          campo_id: "campo-hash",
+          nombre_campo: "hash",
+          tipo_campo: "text",
+          orden: 1,
+          activo: true,
+        },
+      ],
+    });
+    listarData.mockResolvedValueOnce({
+      results: [{ id: "registro-1", hash: documentoId, activo: true }],
+      count: 1,
+    });
+    const ventana = { opener: {} };
+    const abrirVentana = vi.spyOn(window, "open").mockReturnValue(ventana);
+    const elemento = await montar(AspectoEstructurasConsulta, {
+      estructuras: [{
+        ...crearEstructura("documental"),
+        tipo_evidencia: "Documental",
+      }],
+    });
+    await esperarHasta(() => Swal.close.mock.calls.length === 1);
+
+    elemento.querySelector('[aria-label="Ver documento"]').click();
+    await vaciarTareas();
+
+    expect(abrirVentana).toHaveBeenCalledWith(
+      expect.stringContaining(`/documentos/${documentoId}`),
+      "_blank"
+    );
+    expect(ventana.opener).toBeNull();
   });
 });
 

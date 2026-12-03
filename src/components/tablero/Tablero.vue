@@ -176,7 +176,7 @@ import { environment } from "@/environments/environment";
 
 import gestorDocumentalApi from "@/service/gestorDocumentalService";
 import {
-  abrirVisorDocumentoSeguro,
+  abrirVisorDocumento,
   obtenerMensajeConsultaDocumento,
 } from "@/utils/documentos";
 
@@ -389,7 +389,6 @@ const cargarContextoDesdeIdTabla = async () => {
 
     factor: {
       id: factor?.id || factorIdConsulta || route.params.factor_id,
-      proceso_id: factor?.proceso_id || route.params.proceso_id || "",
       nombre: factor?.nombre || "Factor",
       descripcion: factor?.descripcion || "",
       calificacion: factor?.calificacion || "",
@@ -436,27 +435,13 @@ const normalizarCampos = (campos = []) => {
 };
 
 const verArchivoDocumental = async (item) => {
-  const procesoId =
-    route.params.proceso_id ||
-    estructuraSeleccionada.value?.factor?.proceso_id;
-  const factorId =
-    route.params.factor_id ||
-    estructuraSeleccionada.value?.factor?.id;
-  const estructuraId = idEstructura.value;
-
   try {
-    await abrirVisorDocumentoSeguro({
+    abrirVisorDocumento({
       registro: item?.raw || item,
-      procesoId,
-      factorId,
-      estructuraId,
-      solicitarReferencia: (payload) => {
-        return camposService.solicitarReferenciaDocumento(payload);
-      },
-      resolverVisor: (referencia) => {
+      resolverVisor: (hash) => {
         return router.resolve({
           name: "documentoVisor",
-          params: { referencia },
+          params: { hash },
         }).href;
       },
     });
