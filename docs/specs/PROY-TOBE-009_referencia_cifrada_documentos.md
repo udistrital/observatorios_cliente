@@ -1,11 +1,16 @@
 # PROY-TOBE-009 Visor mediante referencia cifrada
 
+> **RETIRADA el 2026-12-03.** Este documento conserva la decisión histórica
+> introducida en `210cf22`; no describe el AS-IS ni autoriza reintroducirla.
+> Fue reemplazada por
+> [`PROY-TOBE-010`](PROY-TOBE-010_restaurar_identificador_documental.md).
+
 ## Identidad
 
 | Campo | Valor |
 |---|---|
 | Sistema dueño | `observatorios_cliente` |
-| Estado | implementado; convergencia documental y verificación unit/build |
+| Estado | retirada; referencia histórica incompatible con el flujo vigente |
 | Referencia | `develop@102cee4` + cambios locales, 2026-11-11 |
 | Dependencia | CRUD `PROY-TOBE-008` |
 

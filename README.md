@@ -4,7 +4,7 @@
 
 `observatorios_cliente` es la aplicacion web del sistema Observatorios. Permite navegar procesos, factores, caracteristicas y aspectos; administrar estructuras de evidencia; capturar datos tabulares; y registrar evidencias documentales.
 
-La aplicacion consume `observatorios_crud` para datos del dominio. En el flujo documental activo, los metadatos y el hash se registran en el CRUD, mientras el archivo binario se envia al Gestor Documental configurado para el ambiente. La visualizacion usa una referencia cifrada y el proxy validado del CRUD, no un GET directo del navegador al Gestor.
+La aplicacion consume `observatorios_crud` para datos del dominio. En el flujo documental activo, los metadatos y el identificador original se registran en el CRUD, mientras el archivo binario se envia al Gestor Documental configurado para el ambiente. La visualizacion abre `/documentos/:hash` y consulta directamente `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer.
 
 La guia operativa para agentes de codigo esta en `AGENTS.md`. Las especificaciones funcionales se encuentran en `docs/specs/`.
 
@@ -100,7 +100,7 @@ Las funcionalidades de estructura se reparten entre `components/aspectos/`, `com
 
 `src/service/conexion_api.js` crea el cliente general para `MAIN_BACKEND`. Los servicios de dominio usan Axios y agregan un Bearer token obtenido de `localStorage`; `campos.service.js` también admite `sessionStorage` para el flujo del visor.
 
-`src/service/gestorDocumentalService.js` crea un cliente separado para las operaciones de carga, reemplazo y eliminación en `GESTOR_DOCUMENTAL`, también con Bearer token y un timeout de 100 segundos. `campos.service.js` usa `MAIN_BACKEND` para emitir referencias y obtener el contenido del visor.
+`src/service/gestorDocumentalService.js` crea un cliente separado para carga, consulta, reemplazo y eliminación en `GESTOR_DOCUMENTAL`, con Bearer token obtenido de `localStorage` o `sessionStorage` y timeout de 100 segundos. `campos.service.js` usa `MAIN_BACKEND` para campos y registros; ya no emite ni resuelve referencias documentales.
 
 La URL base de cada servicio se selecciona en `src/environments/`. El frontend no usa un proxy de Vite.
 
@@ -115,11 +115,11 @@ Flujo vigente:
 3. El usuario selecciona un PDF, Word o Excel y completa los metadatos.
 4. El cliente convierte el archivo a base64 y llama `document/uploadAnyFormat` del Gestor Documental.
 5. El hash retornado se registra junto con los metadatos en `observatorios_crud` mediante `/campos/datos/{estructura_id}/`.
-6. Para consultar el archivo, el tablero envía proceso, factor, estructura y hash a `POST /campos/documentos/referencias/` del CRUD.
-7. Con la referencia opaca retornada abre `/documentos/{referencia}` y el visor consulta `GET /campos/documentos/{referencia}/` del CRUD con Bearer.
-8. El visor procesa localmente PDF, Word o Excel en modo de solo lectura. El visor activo no consulta directamente Gestor ni MID y no usa visores externos.
+6. Para consultar el archivo, el tablero administrativo o una tarjeta reutilizan `abrirVisorDocumento`, abren `/documentos/{hash}` y dejan visible el identificador original.
+7. El visor consulta `GET GESTOR_DOCUMENTAL/document/{hash}` con Bearer, sin body ni query params.
+8. El visor procesa localmente PDF, Word o Excel en modo de solo lectura; no usa MID, conversiones nuevas ni visores externos.
 
-Las referencias vencen y son transferibles entre sesiones autenticadas mientras dure su TTL. El CRUD solo valida la sintaxis Bearer; los permisos efectivos del Bearer reenviado corresponden al Gestor y no constituyen una ACL por proceso en el CRUD.
+El identificador visible no es una credencial ni autorización. La revisión estática de `gestor_documental_mid` no encontró validación del Bearer ni una ACL usuario/documento; por ello no está demostrado que cambiar el ID impida recuperar un documento ajeno. **El despliegue a producción queda bloqueado hasta contar con autorización efectiva por documento y una prueba end-to-end de denegación.**
 
 La interfaz acepta PDF (`.pdf`), Word (`.doc`, `.docx`) y Excel (`.xls`, `.xlsx`). No hay limite de tamano implementado en el cliente. La metadata se puede editar sin reemplazar el archivo; el reemplazo y la eliminacion coordinan llamadas al Gestor Documental y al CRUD.
 

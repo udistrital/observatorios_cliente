@@ -1,5 +1,8 @@
 # Plan de PROY-TOBE-009
 
+> **HISTÓRICO/RETIRADO (2026-12-03).** No ejecutar este plan. El reemplazo vigente
+> es `PROY-TOBE-010`.
+
 ## Referencia
 
 Spec `PROY-TOBE-009_referencia_cifrada_documentos.md`, base `102cee4`, autorizada

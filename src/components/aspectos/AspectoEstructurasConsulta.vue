@@ -14,8 +14,6 @@
       ref="tarjetasConsulta"
       :key="estructura.id"
       :estructura="estructura"
-      :proceso-id="procesoId"
-      :factor-id="factorId"
     />
   </section>
 </template>
@@ -33,14 +31,6 @@ const props = defineProps({
   estructuras: {
     type: Array,
     default: () => [],
-  },
-  procesoId: {
-    type: [String, Number],
-    default: "",
-  },
-  factorId: {
-    type: [String, Number],
-    default: "",
   },
 });
 
